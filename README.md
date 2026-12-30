@@ -1,5 +1,7 @@
 # Binoy Sarker | Portfolio
 
+**Live site: [binoy-sarker.vercel.app](https://binoy-sarker.vercel.app)**
+
 Personal portfolio of **Binoy Sarker**, a Computer Science and Engineering undergraduate at United International University (UIU), Dhaka, and a features writer. It presents my projects, writing, experience, and research interests in **Artificial Intelligence, Machine Learning, and Data Science**.
 
 ## Features
