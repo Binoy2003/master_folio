@@ -7,6 +7,15 @@
 :root {
   --accent: #00C950;
   --header-h: 72px;
+  --gutter: clamp(1.5rem, 4vw, 4.5rem);
+}
+
+/* One gutter for every width: grows on very wide screens, respects the iPhone notch */
+main,
+.header-inner,
+.site-footer {
+  padding-left: max(var(--gutter), env(safe-area-inset-left), calc((100vw - 1640px) / 2));
+  padding-right: max(var(--gutter), env(safe-area-inset-right), calc((100vw - 1640px) / 2));
 }
 
 /* Native smooth scrolling is the fallback; Lenis takes over on desktop. */
@@ -33,23 +42,11 @@ main section[id],
   pointer-events: none;
 }
 
-/* --- Hero --- */
-.editorial-hero { position: relative; }
-.editorial-hero > :not(.hero-canvas) { position: relative; z-index: 1; }
+/* --- Hero: never wider than the screen, even at 320px --- */
+.editorial-hero > * { min-width: 0; }
+.hero-social { flex-wrap: wrap; }
 
-.hero-canvas {
-  position: absolute;
-  top: -3.5rem;
-  left: 50%;
-  width: 100vw;
-  height: min(100vh, 900px);
-  margin-left: -50vw;
-  opacity: 0.3;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 60%, transparent);
-  mask-image: linear-gradient(#000 60%, transparent);
-}
-
+/* --- Split headings --- */
 .split-word {
   display: inline-block;
   overflow: hidden;
@@ -69,7 +66,7 @@ main section[id],
 /* --- Scroll-driven topic strip --- */
 .topic-strip {
   overflow: hidden;
-  margin: 0 calc(clamp(1.5rem, 4vw, 4.5rem) * -1);
+  margin: 0 calc(50% - 50vw); /* full width, whatever the page gutter is */
   padding: 1.5rem 0;
   border-block: 1px solid var(--color-border-subtle);
 }
@@ -179,7 +176,105 @@ main section[id],
   color: var(--color-text-primary);
 }
 
-/* --- Pointer tilt (desktop only, driven by JS) --- */
+/* --- Leaving the screen: cards sink back as they scroll away ---
+   Runs off the main thread in browsers with scroll-driven animations;
+   others simply skip it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .project-card, .skill-group, .recognition-card, .contact-feature-card,
+    .article-item, .archive-row, .ledger-item {
+      animation: sink-back linear forwards;
+      animation-timeline: view();
+      animation-range: exit 15% exit 100%;
+    }
+
+    .section-divider {
+      animation: draw-line linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+
+@keyframes sink-back { to { opacity: 0.25; scale: 0.94; } }
+@keyframes draw-line { from { transform: scaleX(0); } }
+
+/* --- Hover: soft glass ---
+   "scale" and "transform" are separate properties, so growing and tilting combine.
+   Text is thickened with a tight shadow, which never moves the layout. */
+.project-card, .skill-group, .contact-feature-card, .recognition-card,
+.article-item, .archive-row, .ledger-item, .research-card {
+  position: relative;
+  transition: transform 0.35s ease-out, scale 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s, background-color 0.35s, box-shadow 0.5s;
+}
+
+.portrait-frame { transition: transform 0.35s ease-out; }
+
+.project-title, .skill-group-title, .recognition-title, .article-title, .archive-title,
+.exp-org-title, .contact-card-value, .research-card-title, .nav-link {
+  text-shadow: 0 0 0 transparent, 0 0 0 transparent;
+  transition: text-shadow 0.35s, color 0.35s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card::before, .skill-group::before, .contact-feature-card::before, .recognition-card::before,
+  .article-item::before, .archive-row::before, .ledger-item::before, .research-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s;
+    background:
+      radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.11), transparent 65%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015) 45%, rgba(255, 255, 255, 0.045));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+
+  /* Rows have no side padding, so their glass reaches slightly past the text */
+  .ledger-item::before, .recognition-card::before { inset: 0 -0.9rem; border-radius: 10px; }
+  .article-item::before, .archive-row::before { border-radius: 10px; }
+
+  .project-card:hover::before, .skill-group:hover::before, .contact-feature-card:hover::before,
+  .recognition-card:hover::before, .article-item:hover::before, .archive-row:hover::before,
+  .ledger-item:hover::before, .research-card:hover::before { opacity: 1; }
+
+  .project-card:hover, .skill-group:hover, .contact-feature-card:hover {
+    scale: 1.025;
+    z-index: 2;
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.65);
+  }
+
+  .contact-feature-card:hover { border-color: rgba(0, 201, 80, 0.45); }
+  .recognition-card:hover { scale: 1.03; z-index: 2; }
+  .article-item:hover, .archive-row:hover, .ledger-item:hover { scale: 1.012; z-index: 2; }
+  .research-card:hover { border-color: rgba(255, 255, 255, 0.2); }
+  .archive-row:hover { background-color: transparent; }
+
+  .project-card:hover .project-title, .skill-group:hover .skill-group-title,
+  .recognition-card:hover .recognition-title, .article-item:hover .article-title,
+  .archive-row:hover .archive-title, .ledger-item:hover .exp-org-title,
+  .contact-feature-card:hover .contact-card-value, .research-card:hover .research-card-title,
+  .nav-link:hover { text-shadow: 0.35px 0 0 currentColor, -0.35px 0 0 currentColor; }
+
+  .btn:hover, .btn-editorial-resume:hover, .btn-email-direct:hover, .interest-tag:hover { scale: 1.04; }
+}
+
+.btn, .btn-editorial-resume, .btn-email-direct, .interest-tag {
+  transition: scale 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s, color 0.2s,
+    background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Touch screens have no hover, so give a light press response instead */
+@media (hover: none) {
+  .project-card:active, .contact-feature-card:active, .archive-row:active,
+  .article-item:active, .btn:active { scale: 0.98; }
+}
+
+/* --- Portrait depth --- */
 .portrait-wrapper { perspective: 1000px; }
 .portrait-img { scale: 1.14; } /* spare room for the scroll parallax */
 
@@ -199,10 +294,11 @@ main section[id],
 
 /* --- Responsive --- */
 @media (max-width: 1024px) {
+  :root { --gutter: 2rem; }
+
   /* Nine links no longer fit on one row */
   .desktop-nav { display: none; }
   .mobile-menu-btn { display: flex; }
-  .topic-strip { margin-inline: -2rem; }
 
   .mobile-nav {
     max-height: calc(100vh - var(--header-h));
@@ -228,11 +324,22 @@ main section[id],
 }
 
 @media (max-width: 768px) {
-  .topic-strip { margin-inline: -1.25rem; }
-  .hero-canvas { top: -1.75rem; }
+  :root { --gutter: 1.25rem; }
 
   /* 16px stops iOS Safari from zooming the page when a field is focused */
   .form-input, .form-textarea, .form-select { font-size: 16px; }
+}
+
+@media (max-width: 480px) {
+  .research-card, .skill-group { padding: 1.4rem; }
+  .research-topics-box { padding: 1.1rem; }
+  .form-notice { overflow-wrap: anywhere; }
+  .articles-header { flex-wrap: wrap; gap: 0.35rem 1rem; }
+  .article-detail { padding-left: 0.75rem; }
+}
+
+@media (max-width: 350px) {
+  :root { --gutter: 1rem; }
 }
 
 /* Short landscape phones: do not pin half the screen */
@@ -246,5 +353,5 @@ main section[id],
 
 @media print {
   .will-reveal { opacity: 1; }
-  .hero-canvas, .rs-stage, .scroll-progress { display: none; }
+  .rs-stage, .scroll-progress { display: none; }
 }

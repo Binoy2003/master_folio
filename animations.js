@@ -4,7 +4,7 @@
  *  - 3D entrance animations (Web Animations API + IntersectionObserver)
  *  - A dependency-free 3D point cloud that morphs between AI, ML and Data Science
  *
- * Everything per-frame runs in ONE requestAnimationFrame loop, canvases are only
+ * Everything per-frame runs in ONE requestAnimationFrame loop, the canvas is only
  * drawn while visible, and detail drops automatically on slower devices.
  */
 (() => {
@@ -84,6 +84,24 @@
     return inners;
   }
 
+  // Starting pose for each kind of element, so sections do not all move the same way
+  function entranceFrom(el) {
+    if (el.matches('.project-card, .skill-group, .recognition-card, .contact-feature-card')) {
+      const side = [...el.parentElement.children].indexOf(el) % 2 ? 1 : -1;
+      return `perspective(1100px) translate3d(${side * 36}px, 80px, 0) rotateX(-12deg) rotateY(${side * -9}deg) scale(0.93)`;
+    }
+    if (el.matches('.archive-row, .article-item')) {
+      return 'perspective(1100px) translate3d(-44px, 18px, 0) rotateX(0deg) rotateY(6deg) scale(1)';
+    }
+    if (el.matches('.ledger-item')) {
+      return 'perspective(1100px) translate3d(44px, 18px, 0) rotateX(0deg) rotateY(-6deg) scale(1)';
+    }
+    if (el.matches('.research-card, .research-form-panel, .contact-form-panel, .portrait-wrapper')) {
+      return 'perspective(1100px) translate3d(0, 90px, 0) rotateX(-6deg) rotateY(0deg) scale(0.94)';
+    }
+    return 'perspective(1100px) translate3d(0, 40px, 0) rotateX(0deg) rotateY(0deg) scale(1)';
+  }
+
   function setupReveals() {
     const cards = $$([
       '.name-block .hero-identity', '.portrait-wrapper', '.hero-summary', '.hero-actions', '.hero-social',
@@ -111,10 +129,10 @@
         }
         target.animate(
           [
-            { opacity: 0, transform: 'perspective(1000px) translate3d(0, 56px, 0) rotateX(-14deg)' },
-            { opacity: 1, transform: 'perspective(1000px) translate3d(0, 0, 0) rotateX(0deg)' },
+            { opacity: 0, transform: entranceFrom(target) },
+            { opacity: 1, transform: 'perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1)' },
           ],
-          { duration: 900, delay: Math.min(i, 6) * 80, easing: EASE, fill: 'backwards' },
+          { duration: 1200, delay: Math.min(i, 6) * 90, easing: EASE, fill: 'backwards' },
         );
       });
     };
@@ -127,11 +145,15 @@
   }
 
   /* ---------------------------------------------------------------- *
-   * 3D tilt that follows the mouse
+   * Hover: glass highlight that follows the mouse, plus a slight 3D tilt.
+   * The look is in animations.css; this only supplies the pointer position.
    * ---------------------------------------------------------------- */
-  function setupTilt() {
-    $$('.project-card, .skill-group, .contact-feature-card, .portrait-frame').forEach((el) => {
-      const max = el.matches('.portrait-frame') ? 8 : 5;
+  const GLASS = '.project-card, .skill-group, .contact-feature-card, .recognition-card, .article-item, .archive-row, .ledger-item, .research-card';
+  const TILT = '.project-card, .skill-group, .contact-feature-card, .portrait-frame';
+
+  function setupHover() {
+    $$(`${GLASS}, .portrait-frame`).forEach((el) => {
+      const tilts = el.matches(TILT);
       let rect = null;
       let queued = false;
       let x = 0;
@@ -145,15 +167,15 @@
         requestAnimationFrame(() => {
           queued = false;
           if (!rect) return;
-          const rx = (0.5 - clamp((y - rect.top) / rect.height, 0, 1)) * max * 2;
-          const ry = (clamp((x - rect.left) / rect.width, 0, 1) - 0.5) * max * 2;
-          el.style.transition = 'transform 0.25s ease-out, border-color 0.35s, background-color 0.35s';
-          el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+          const px = clamp((x - rect.left) / rect.width, 0, 1);
+          const py = clamp((y - rect.top) / rect.height, 0, 1);
+          el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+          el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+          if (tilts) el.style.transform = `perspective(1000px) rotateX(${((0.5 - py) * 6).toFixed(2)}deg) rotateY(${((px - 0.5) * 6).toFixed(2)}deg)`;
         });
       });
       el.addEventListener('pointerleave', () => {
         rect = null;
-        el.style.transition = '';
         el.style.transform = '';
       });
     });
@@ -228,12 +250,11 @@
   }
 
   class PointCloud {
-    constructor(canvas, { count, scale, offsetX = 0 }) {
+    constructor(canvas, { count, scale }) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       this.count = count;
       this.scale = scale;
-      this.offsetX = offsetX;
       this.maxDpr = 2;
       this.morph = 0;
       this.targetMorph = 0;
@@ -295,7 +316,7 @@
       const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
       const size = Math.min(w, h) * this.scale;
-      const cx = w * (0.5 + this.offsetX);
+      const cx = w * 0.5;
       const cy = h * 0.47;
       const surfaceWeight = from === 1 ? mix : 0;
 
@@ -369,10 +390,7 @@
    * Start-up
    * ---------------------------------------------------------------- */
   const small = innerWidth < 768;
-  const clouds = [];
-  const heroCloud = new PointCloud($('#hero-canvas'), { count: small ? 220 : 420, scale: 0.5, offsetX: small ? 0.2 : 0 });
   const stageCloud = new PointCloud($('#research-canvas'), { count: small ? 280 : 480, scale: 0.36 });
-  clouds.push(heroCloud, stageCloud);
 
   const panels = $$('.rs-panel');
   const steps = $$('.rs-step');
@@ -412,7 +430,7 @@
   }
 
   setupReveals();
-  if (finePointer) setupTilt();
+  if (finePointer) setupHover();
 
   const progressBar = $('#scroll-progress');
   const strip = $('#topic-strip');
@@ -455,12 +473,11 @@
     if (stageCloud.visible) updateResearch();
     strip.style.transform = `translate3d(${(-((y * 0.35 + time * 0.018) % stripLoop)).toFixed(1)}px, 0, 0)`;
 
-    clouds.forEach((cloud) => {
-      if (!cloud.visible) return;
-      cloud.tiltY += (pointerX * 0.5 + y * 0.0006 - cloud.tiltY) * 0.06;
-      cloud.tiltX += (pointerY * 0.3 - cloud.tiltX) * 0.06;
-      cloud.draw(time);
-    });
+    if (stageCloud.visible) {
+      stageCloud.tiltY += (pointerX * 0.5 + y * 0.0006 - stageCloud.tiltY) * 0.06;
+      stageCloud.tiltX += (pointerY * 0.3 - stageCloud.tiltX) * 0.06;
+      stageCloud.draw(time);
+    }
 
     // Slower device: after a run of long frames, cut points and resolution once
     const delta = time - lastTime;
@@ -469,7 +486,7 @@
       slowFrames = delta > 24 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
       if (slowFrames > 45) {
         detailLowered = true;
-        clouds.forEach((cloud) => cloud.lowerDetail());
+        stageCloud.lowerDetail();
       }
     }
     requestAnimationFrame(frame);

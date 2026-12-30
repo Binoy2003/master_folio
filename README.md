@@ -7,7 +7,8 @@ Personal portfolio of **Binoy Sarker**, a Computer Science and Engineering under
 ## Features
 
 - **Scroll-driven 3D research section.** A 3D point cloud changes shape as you scroll: a neural sphere for AI, a layered network for Machine Learning, and a moving data surface for Data Science.
-- **Smooth scrolling and 3D motion.** Headings and cards enter in 3D, cards tilt with the mouse, the portrait has a parallax effect, and a progress bar tracks the page.
+- **Smooth scrolling and 3D motion.** Every section enters with its own 3D movement and cards sink back as they scroll away.
+- **Soft glass hover.** Cards grow slightly, tilt, and catch a light that follows the mouse, with bolder titles. Touch screens get a light press response.
 - **Working contact forms.** The contact form and the "Share Your Research Idea" form are both emailed straight to my Gmail inbox. Replying to the email replies to the visitor.
 - **Responsive.** Laid out for desktop, tablet, iPhone, and Android.
 - **Accessible.** Supports keyboard navigation, screen readers, and the "reduce motion" system setting.
