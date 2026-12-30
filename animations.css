@@ -1,0 +1,250 @@
+/* ==========================================================================
+   MOTION LAYER
+   Scroll-driven and 3D effects. Only transform and opacity are animated, so
+   the work stays on the GPU. Behaviour lives in animations.js.
+   ========================================================================== */
+
+:root {
+  --accent: #00C950;
+  --header-h: 72px;
+}
+
+/* Native smooth scrolling is the fallback; Lenis takes over on desktop. */
+html.lenis { height: auto; scroll-behavior: auto; }
+
+main { overflow-x: clip; }
+
+main section[id],
+#articles,
+#message-form { scroll-margin-top: calc(var(--header-h) + 24px); }
+
+/* Hidden until its entrance animation starts (class is added by JS only) */
+.will-reveal { opacity: 0; }
+
+/* --- Scroll progress bar --- */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-white), var(--accent));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* --- Hero --- */
+.editorial-hero { position: relative; }
+.editorial-hero > :not(.hero-canvas) { position: relative; z-index: 1; }
+
+.hero-canvas {
+  position: absolute;
+  top: -3.5rem;
+  left: 50%;
+  width: 100vw;
+  height: min(100vh, 900px);
+  margin-left: -50vw;
+  opacity: 0.3;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.12em 0.04em 0.18em;
+  margin: -0.12em -0.04em -0.18em;
+  perspective: 600px;
+}
+
+.split-inner {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+.hero-name .split-word { overflow: visible; }
+
+/* --- Scroll-driven topic strip --- */
+.topic-strip {
+  overflow: hidden;
+  margin: 0 calc(clamp(1.5rem, 4vw, 4.5rem) * -1);
+  padding: 1.5rem 0;
+  border-block: 1px solid var(--color-border-subtle);
+}
+
+.topic-strip-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.topic-strip-track span {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.topic-strip-track span::after {
+  content: '◈';
+  font-size: 0.45em;
+  vertical-align: middle;
+  color: var(--accent);
+  margin: 0 1.4em;
+}
+
+/* --- Research: pinned 3D stage beside scrolling panels --- */
+.rs-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: start;
+}
+
+.rs-stage {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  height: calc(100vh - var(--header-h) - 48px);
+  max-height: 720px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--card-radius);
+  background: radial-gradient(circle at 50% 45%, #262626, var(--color-panel-subtle) 70%);
+  overflow: hidden;
+}
+
+.rs-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rs-steps {
+  position: absolute;
+  inset: auto 1.25rem 1.1rem;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.rs-step {
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  transition: color var(--transition-medium), border-color var(--transition-medium);
+}
+
+.rs-step.is-active { color: var(--color-white); border-color: var(--accent); }
+
+.rs-panel {
+  min-height: 78vh;
+  display: flex;
+  align-items: center;
+}
+
+.rs-card { width: 100%; }
+
+.rs-index {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.rs-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--color-white);
+  margin: 0.6rem 0 0.9rem;
+}
+
+.rs-lead { color: var(--color-text-secondary); font-size: 1.05rem; line-height: 1.65; }
+
+.rs-list { list-style: none; margin: 1.4rem 0; }
+
+.rs-list li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+}
+
+/* --- Pointer tilt (desktop only, driven by JS) --- */
+.portrait-wrapper { perspective: 1000px; }
+.portrait-img { scale: 1.14; } /* spare room for the scroll parallax */
+
+/* --- Forms --- */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.editorial-form { position: relative; }
+.feedback-link { color: var(--color-white); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* --- Responsive --- */
+@media (max-width: 1024px) {
+  /* Nine links no longer fit on one row */
+  .desktop-nav { display: none; }
+  .mobile-menu-btn { display: flex; }
+  .topic-strip { margin-inline: -2rem; }
+
+  .mobile-nav {
+    max-height: calc(100vh - var(--header-h));
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+  }
+
+  /* Blurring under a sticky header is expensive on phones */
+  .site-header { backdrop-filter: none; background-color: var(--color-main-panel); }
+
+  .rs-grid { grid-template-columns: 1fr; gap: 0; }
+
+  .rs-stage {
+    top: var(--header-h);
+    height: 40vh;
+    height: 40svh;
+    min-height: 230px;
+    z-index: 2;
+  }
+
+  .rs-panel { min-height: 0; padding: 2.25rem 0 2.75rem; }
+  .rs-panel:last-child { padding-bottom: 0; }
+}
+
+@media (max-width: 768px) {
+  .topic-strip { margin-inline: -1.25rem; }
+  .hero-canvas { top: -1.75rem; }
+
+  /* 16px stops iOS Safari from zooming the page when a field is focused */
+  .form-input, .form-textarea, .form-select { font-size: 16px; }
+}
+
+/* Short landscape phones: do not pin half the screen */
+@media (max-width: 1024px) and (max-height: 520px) {
+  .rs-stage { position: relative; top: 0; height: 70vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress { display: none; }
+}
+
+@media print {
+  .will-reveal { opacity: 1; }
+  .hero-canvas, .rs-stage, .scroll-progress { display: none; }
+}

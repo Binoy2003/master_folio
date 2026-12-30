@@ -1,50 +1,38 @@
 /**
  * Binoy Sarker — Personal Portfolio
- * Vanilla JavaScript interactions, scroll animations, modals, GitHub integration, and form handling.
+ * Navigation, articles, modals, GitHub enrichment and form handling.
+ * All motion lives in animations.js.
  */
 
-// ==========================================================================
-// FORMSPREE CONFIGURATION
-// Destination: binoysarker2003@gmail.com
-// Official Documentation: https://formspree.io/
-// ==========================================================================
-/**
- * Configuration for direct email dispatch via Formspree.
- * 
- * Replace the placeholder values with your real Formspree Form ID or full endpoint URL:
- * - contactFormEndpoint: e.g. 'https://formspree.io/f/xyzab123' (or just 'xyzab123')
- * - researchFormEndpoint: e.g. 'https://formspree.io/f/abcde789' (or just 'abcde789')
- * 
- * Note: You can create two separate forms on Formspree (recommended for separate email notifications),
- * or share a single Formspree form endpoint for both.
- */
-const FORMSPREE_CONFIG = {
-  contactFormEndpoint: 'https://formspree.io/f/YOUR_CONTACT_FORMSPREE_ID',
-  researchFormEndpoint: 'https://formspree.io/f/YOUR_RESEARCH_FORMSPREE_ID',
-};
+const CONTACT_EMAIL = 'binoysarker2003@gmail.com';
 
-// Resolves a form ID or URL into a full Formspree endpoint URL
-function resolveFormspreeEndpoint(endpointOrId) {
-  if (!endpointOrId || typeof endpointOrId !== 'string') return '';
-  const trimmed = endpointOrId.trim();
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    return trimmed;
+// Sends a form to the serverless mail function (api/contact.js), which emails it to Binoy.
+async function sendToInbox(payload) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result || result.ok !== true) {
+      throw new Error((result && result.error) || 'The message could not be sent right now.');
+    }
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('The request timed out.');
+    if (err instanceof TypeError) throw new Error('Network connection problem.');
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-  const cleanId = trimmed.replace(/^f\//, '');
-  return `https://formspree.io/f/${cleanId}`;
 }
 
-// Helper to verify whether real credentials have replaced placeholder values
-function isFormspreePlaceholder(val) {
-  if (!val || typeof val !== 'string') return true;
-  const trimmed = val.trim();
-  return (
-    trimmed === '' ||
-    trimmed.includes('YOUR_') ||
-    trimmed.includes('YOUR_CONTACT_FORMSPREE_ID') ||
-    trimmed.includes('YOUR_RESEARCH_FORMSPREE_ID') ||
-    trimmed === 'https://formspree.io/f/'
-  );
+// Pre-filled email link, so a visitor never loses a message if sending fails.
+function buildMailto(subject, body) {
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.slice(0, 1500))}`;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -89,29 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. Scroll Reveal via IntersectionObserver
-  const revealElements = document.querySelectorAll('.reveal-on-scroll');
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-    revealElements.forEach(el => el.classList.add('is-visible'));
-  } else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, {
-      root: null,
-      threshold: 0.1,
-      rootMargin: '0px 0px -40px 0px'
-    });
-
-    revealElements.forEach(el => revealObserver.observe(el));
-  }
-
   // 4. Scroll Spy for Desktop Navigation
   const sections = document.querySelectorAll('main section[id]');
   const navLinks = document.querySelectorAll('.desktop-nav .nav-link');
@@ -121,49 +86,21 @@ document.addEventListener('DOMContentLoaded', () => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const currentId = entry.target.getAttribute('id');
+          // Sections without their own nav item keep the previous highlight
+          if (![...navLinks].some(link => link.getAttribute('href') === `#${currentId}`)) return;
           navLinks.forEach(link => {
-            const href = link.getAttribute('href');
-            if (href === `#${currentId}`) {
-              link.classList.add('active');
-            } else {
-              link.classList.remove('active');
-            }
+            link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
           });
         }
       });
     }, {
       root: null,
-      threshold: 0.25
+      rootMargin: '-40% 0px -55% 0px',
+      threshold: 0
     });
 
     sections.forEach(section => spyObserver.observe(section));
   }
-
-  // 4b. Back to Top Smooth Scrolling Handler
-  const backToTopLinks = document.querySelectorAll('.back-to-top, a[href="#top"]');
-  backToTopLinks.forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: 'smooth'
-      });
-      document.documentElement.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: 'smooth'
-      });
-      document.body.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: 'smooth'
-      });
-      if (window.history && window.history.pushState) {
-        window.history.pushState(null, null, '#top');
-      }
-    });
-  });
 
   // 5. Featured Articles Accordion / Details Drawer
   const articleButtons = document.querySelectorAll('.article-button');
@@ -333,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.removeChild(textArea);
   }
 
-  // 9. Share Your Research Idea Form Handler (Formspree Integration)
+  // 9. Share Your Research Idea Form Handler
   const ideaForm = document.getElementById('research-idea-form');
   const ideaFeedback = document.getElementById('idea-feedback');
   const ideaSubmitBtn = document.getElementById('idea-submit-btn');
@@ -456,122 +393,32 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Spam Bot Protection via honeypot
-      const honeypot = ideaForm.querySelector('input[name="_gotcha"]');
-      if (honeypot && honeypot.value.trim() !== '') {
-        // Silently drop bot submission
-        if (ideaFeedback) {
-          ideaFeedback.className = 'form-feedback feedback-success';
-          ideaFeedback.innerHTML = `<strong>Thank you!</strong> Your submission has been received.`;
-          ideaFeedback.removeAttribute('hidden');
-        }
-        ideaForm.reset();
-        return;
-      }
-
-      const targetEndpoint = resolveFormspreeEndpoint(
-        FORMSPREE_CONFIG.researchFormEndpoint || ideaForm.getAttribute('action')
-      );
-
-      // Check if Formspree endpoint is configured or placeholder
-      if (isFormspreePlaceholder(targetEndpoint)) {
-        if (ideaFeedback) {
-          ideaFeedback.className = 'form-feedback feedback-info';
-          ideaFeedback.innerHTML = `
-            <strong>Formspree Endpoint Configuration Required:</strong><br>
-            All client-side validation checks passed for <em>${escapeHTML(nameInput.value.trim())}</em>'s research idea "<strong>${escapeHTML(titleInput.value.trim())}</strong>".<br><br>
-            To route live email notifications directly to <strong>binoysarker2003@gmail.com</strong>, configure your Formspree Form ID in <code>FORMSPREE_CONFIG</code> in <code>script.js</code>:<br>
-            • Sign up / login at <a href="https://formspree.io" target="_blank" rel="noopener noreferrer" style="color:#ffffff;text-decoration:underline;">formspree.io</a> with <code>binoysarker2003@gmail.com</code>.<br>
-            • Click <strong>+ New Form</strong> and set the notification target to <code>binoysarker2003@gmail.com</code>.<br>
-            • Copy your Form ID (e.g. <code>mqkbrzen</code>) and update <code>researchFormEndpoint</code> at line 23 in <code>script.js</code>.<br><br>
-            <span style="color: #A0A0A0; font-size: 0.85rem;">
-              You can also send your proposal directly via email to <a href="mailto:binoysarker2003@gmail.com" class="email-clickable">binoysarker2003@gmail.com</a>.
-            </span>
-          `;
-          ideaFeedback.removeAttribute('hidden');
-          ideaFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-        showToast('Form validated. Configure Formspree ID in script.js to send email.');
-        return;
-      }
-
-      // Construct comprehensive payload mapping all fields cleanly for Formspree
       const payload = {
+        form: 'research',
         name: nameInput.value.trim(),
         email: emailInput.value.trim(),
-        _replyto: emailInput.value.trim(),
-        _subject: `[Research Idea] ${titleInput.value.trim()} [${areaSelect.value}] — ${nameInput.value.trim()}`,
-        "Submitter Name": nameInput.value.trim(),
-        "Submitter Email": emailInput.value.trim(),
-        "Research Idea Title": titleInput.value.trim(),
-        "Research Area": areaSelect.value,
-        "Project Stage": (stageSelect && stageSelect.value) ? stageSelect.value : 'Not specified',
-        "Research Description": descInput.value.trim(),
-        "Reference Link": linkVal || 'None provided',
-        "Submission Timestamp": new Date().toLocaleString('en-US', {
-          dateStyle: 'full',
-          timeStyle: 'medium'
-        })
+        title: titleInput.value.trim(),
+        area: areaSelect.value,
+        stage: stageSelect ? stageSelect.value : '',
+        description: descInput.value.trim(),
+        link: linkVal,
+        website: ideaForm.elements.website.value
       };
 
-      // Live Formspree Transmission via fetch
       isSubmittingIdea = true;
-      setButtonLoading(ideaSubmitBtn, true, 'Submitting Idea...');
-      if (ideaFeedback) ideaFeedback.setAttribute('hidden', '');
+      setButtonLoading(ideaSubmitBtn, true, 'Sending idea...');
 
       try {
-        const response = await fetch(targetEndpoint, {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-          if (ideaFeedback) {
-            ideaFeedback.className = 'form-feedback feedback-success';
-            ideaFeedback.innerHTML = `
-              <strong>Research Idea Submitted Successfully!</strong><br>
-              Thank you, <em>${escapeHTML(payload.name)}</em>! Your research idea "<strong>${escapeHTML(payload["Research Idea Title"])}</strong>" in the domain <em>${escapeHTML(payload["Research Area"])}</em> has been forwarded directly to <code>binoysarker2003@gmail.com</code>.<br>
-              We appreciate your initiative and look forward to reviewing your proposal.
-            `;
-            ideaFeedback.removeAttribute('hidden');
-            ideaFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-          ideaForm.reset();
-          [nameInput, emailInput, titleInput, areaSelect, descInput, linkInput].forEach(el => {
-            if (el) el.classList.remove('has-error');
-          });
-          showToast('Research idea transmitted to binoysarker2003@gmail.com');
-        } else {
-          let errorDetail = 'Formspree submission failed';
-          try {
-            const data = await response.json();
-            if (data && data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
-              errorDetail = data.errors.map(err => err.message || err.field).join(', ');
-            } else if (data && data.error) {
-              errorDetail = data.error;
-            }
-          } catch (_) {
-            errorDetail = `Server returned status ${response.status}`;
-          }
-          throw new Error(errorDetail);
-        }
+        await sendToInbox(payload);
+        showFeedback(ideaFeedback, 'success', `
+          <strong>Research idea sent!</strong><br>
+          Thank you, <em>${escapeHTML(payload.name)}</em>. Your idea "<strong>${escapeHTML(payload.title)}</strong>" is on its way to Binoy's inbox.
+        `);
+        ideaForm.reset();
+        showToast('Research idea sent. Thank you!');
       } catch (err) {
-        console.error('Research Idea Submission Error:', err);
-        if (ideaFeedback) {
-          ideaFeedback.className = 'form-feedback feedback-error';
-          ideaFeedback.innerHTML = `
-            <strong>Submission Delivery Error:</strong><br>
-            Unable to deliver proposal to <code>binoysarker2003@gmail.com</code> (${escapeHTML(err.message || 'Network error')}).<br>
-            Your entered details have been preserved so you can retry, or you can email directly to <a href="mailto:binoysarker2003@gmail.com" class="email-clickable">binoysarker2003@gmail.com</a>.
-          `;
-          ideaFeedback.removeAttribute('hidden');
-          ideaFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-        showToast('Submission error. Your information has been preserved.');
+        console.error('Research idea submission error:', err);
+        showSendError(ideaFeedback, err, `[Research Idea] ${payload.title}`, `${payload.area}\n\n${payload.description}\n\n${payload.link}\n\n${payload.name}`);
       } finally {
         isSubmittingIdea = false;
         setButtonLoading(ideaSubmitBtn, false, 'Submit Research Idea');
@@ -579,7 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 10. Contact Form Handler (Formspree Integration)
+  // 10. Contact Form Handler
   const contactForm = document.getElementById('contact-form');
   const formFeedback = document.getElementById('form-feedback');
   const contactSubmitBtn = document.getElementById('contact-submit-btn');
@@ -639,114 +486,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!isValid) return;
 
-      const targetEndpoint = resolveFormspreeEndpoint(
-        FORMSPREE_CONFIG.contactFormEndpoint || contactForm.getAttribute('action')
-      );
-
-      // Check if Formspree endpoint is configured or placeholder
-      if (isFormspreePlaceholder(targetEndpoint)) {
-        formFeedback.className = 'form-feedback feedback-info';
-        formFeedback.innerHTML = `
-          <strong>Message Validated (Formspree Setup Step Required):</strong><br>
-          Thank you, <em>${escapeHTML(nameInput.value.trim())}</em>! All form fields have passed validation.<br><br>
-          To automatically route messages to <strong>binoysarker2003@gmail.com</strong>, configure your Formspree Form ID in <code>FORMSPREE_CONFIG</code> at the top of <code>script.js</code>:<br>
-          • Replace <code>'YOUR_CONTACT_FORMSPREE_ID'</code> with your Formspree ID (e.g. <code>https://formspree.io/f/xpwzqalb</code>).<br><br>
-          <span style="color: #A0A0A0; font-size: 0.85rem;">
-            Direct inquiries can also be sent directly to <a href="mailto:binoysarker2003@gmail.com" class="email-clickable">binoysarker2003@gmail.com</a>.
-          </span>
-        `;
-        formFeedback.removeAttribute('hidden');
-        showToast('Message validated. Enter Formspree ID in script.js to send email.');
-        return;
-      }
-
       const payload = {
+        form: 'contact',
         name: nameInput.value.trim(),
         email: emailInput.value.trim(),
-        _replyto: emailInput.value.trim(),
         subject: subjectInput.value.trim(),
         message: messageInput.value.trim(),
-        _subject: `[Portfolio Inquiry] ${subjectInput.value.trim()} - from ${nameInput.value.trim()}`,
-        submitted_at: new Date().toLocaleString('en-US', {
-          dateStyle: 'full',
-          timeStyle: 'medium'
-        })
+        website: contactForm.elements.website.value
       };
 
-      // Live Formspree Transmission via fetch
       isSubmittingContact = true;
       setButtonLoading(contactSubmitBtn, true, 'Sending message...');
-      formFeedback.setAttribute('hidden', '');
 
       try {
-        const response = await fetch(targetEndpoint, {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-          formFeedback.className = 'form-feedback feedback-success';
-          formFeedback.innerHTML = `
-            <strong>Message Sent Successfully:</strong><br>
-            Thank you, <em>${escapeHTML(payload.name)}</em>. Your inquiry regarding "<strong>${escapeHTML(payload.subject)}</strong>" has been delivered directly to Binoy Sarker (<code>binoysarker2003@gmail.com</code>). You will receive a response shortly.
-          `;
-          formFeedback.removeAttribute('hidden');
-          contactForm.reset();
-          showToast('Message delivered to binoysarker2003@gmail.com.');
-        } else {
-          let errorDetail = 'Formspree submission failed';
-          try {
-            const data = await response.json();
-            if (data && data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
-              errorDetail = data.errors.map(err => err.message || err.field).join(', ');
-            } else if (data && data.error) {
-              errorDetail = data.error;
-            }
-          } catch (_) {
-            errorDetail = `Server returned status ${response.status}`;
-          }
-          throw new Error(errorDetail);
-        }
+        await sendToInbox(payload);
+        showFeedback(formFeedback, 'success', `
+          <strong>Message sent!</strong><br>
+          Thank you, <em>${escapeHTML(payload.name)}</em>. Your message is on its way to Binoy's inbox, and he will reply to <strong>${escapeHTML(payload.email)}</strong>.
+        `);
+        contactForm.reset();
+        showToast('Message sent. Thank you!');
       } catch (err) {
-        console.error('Formspree Contact Form Delivery Error:', err);
-        formFeedback.className = 'form-feedback feedback-error';
-        formFeedback.innerHTML = `
-          <strong>Message Delivery Error:</strong><br>
-          Unable to deliver message via Formspree (${escapeHTML(err.message || 'Network error')}).<br>
-          Please verify your Formspree endpoint in <code>script.js</code>, or email directly at <a href="mailto:binoysarker2003@gmail.com" class="email-clickable">binoysarker2003@gmail.com</a>.
-        `;
-        formFeedback.removeAttribute('hidden');
-        showToast('Delivery error. Please email binoysarker2003@gmail.com directly.');
+        console.error('Contact form error:', err);
+        showSendError(formFeedback, err, payload.subject, `${payload.message}\n\n${payload.name}`);
       } finally {
         isSubmittingContact = false;
-        setButtonLoading(contactSubmitBtn, false, 'Submit Message');
-      }
-    });
-  }
-
-  // 10b. Collapsible Web Form Toggle Handler
-  const toggleContactBtn = document.getElementById('toggle-contact-form-btn');
-  const expandableForm = document.getElementById('contact-form-expandable');
-  if (toggleContactBtn && expandableForm) {
-    toggleContactBtn.addEventListener('click', () => {
-      const isHidden = expandableForm.hasAttribute('hidden');
-      const label = toggleContactBtn.querySelector('#toggle-btn-label');
-      const chevron = toggleContactBtn.querySelector('.toggle-chevron');
-
-      if (isHidden) {
-        expandableForm.removeAttribute('hidden');
-        toggleContactBtn.setAttribute('aria-expanded', 'true');
-        if (label) label.textContent = 'Hide web message form';
-        if (chevron) chevron.textContent = '↑';
-      } else {
-        expandableForm.setAttribute('hidden', '');
-        toggleContactBtn.setAttribute('aria-expanded', 'false');
-        if (label) label.textContent = 'Or send a message via web form';
-        if (chevron) chevron.textContent = '↓';
+        setButtonLoading(contactSubmitBtn, false, 'Send Message');
       }
     });
   }
@@ -785,6 +550,23 @@ document.addEventListener('DOMContentLoaded', () => {
   enrichGitHubProjects();
 
   // Helper functions
+  function showFeedback(box, type, html) {
+    if (!box) return;
+    box.className = `form-feedback feedback-${type}`;
+    box.innerHTML = html;
+    box.removeAttribute('hidden');
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function showSendError(box, err, subject, body) {
+    showFeedback(box, 'error', `
+      <strong>Your message was not sent.</strong><br>
+      ${escapeHTML(err.message)} Nothing you typed was lost: try again, or
+      <a href="${escapeHTML(buildMailto(subject, body))}" class="feedback-link">send it from your email app</a>.
+    `);
+    showToast('Message not sent. Please try again.');
+  }
+
   function setButtonLoading(btn, isLoading, text) {
     if (!btn) return;
     btn.disabled = isLoading;

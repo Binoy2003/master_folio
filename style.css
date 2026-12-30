@@ -1638,42 +1638,12 @@ main {
   margin: 0;
 }
 
-/* Collapsible Form Toggle */
-.contact-form-toggle-wrapper {
-  text-align: center;
-  margin-top: 2rem;
-}
-
-.btn-toggle-contact-form {
-  background: transparent;
-  border: 1px dashed #444444;
-  color: #A0A0A0;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  padding: 0.65rem 1.4rem;
-  border-radius: 9999px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.btn-toggle-contact-form:hover {
-  color: #FFFFFF;
-  border-color: #888888;
-  background-color: rgba(255, 255, 255, 0.04);
-}
-
+/* Contact Form Wrapper */
 .contact-form-expandable {
   max-width: 640px;
   width: 100%;
   margin: 1.75rem auto 0 auto;
   text-align: left;
-}
-
-.contact-form-expandable[hidden] {
-  display: none;
 }
 
 @media (max-width: 868px) {
@@ -2182,18 +2152,6 @@ main {
   display: block;
 }
 
-/* --- Scroll-Triggered Reveal Animations --- */
-.reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity var(--transition-slow), transform var(--transition-slow);
-}
-
-.reveal-on-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 /* Reduced Motion Preference */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -2203,10 +2161,6 @@ main {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .reveal-on-scroll {
-    opacity: 1 !important;
-    transform: none !important;
   }
 }
 

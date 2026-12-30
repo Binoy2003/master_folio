@@ -1,0 +1,13 @@
+{
+  "name": "binoy-sarker-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Personal portfolio of Binoy Sarker: AI, Machine Learning and Data Science.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "nodemailer": "^11.4.1"
+  }
+}

@@ -2,19 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Binoy Sarker | Personal Portfolio</title>
-  <meta name="description" content="Personal portfolio of Binoy Sarker — CSE undergraduate at United International University exploring Data Science, Bioinformatics, Machine Learning, and feature writing.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Binoy Sarker | AI, Machine Learning &amp; Data Science</title>
+  <meta name="description" content="Portfolio of Binoy Sarker, CSE undergraduate at United International University. Research interests: Artificial Intelligence, Machine Learning and Data Science.">
+  <meta name="theme-color" content="#222222">
   <meta name="author" content="Binoy Sarker">
   
   <!-- Open Graph / Meta -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Binoy Sarker | Personal Portfolio">
-  <meta property="og:description" content="CSE Undergraduate at UIU & Features Writer. Exploring bioinformatics, machine learning, data inquiry, and human stories through technology.">
-  <meta property="og:image" content="assets/profile.png">
+  <meta property="og:title" content="Binoy Sarker | AI, Machine Learning &amp; Data Science">
+  <meta property="og:description" content="CSE undergraduate at UIU researching Artificial Intelligence, Machine Learning and Data Science, and a features writer.">
+  <meta property="og:image" content="assets/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Binoy Sarker | Personal Portfolio">
-  <meta name="twitter:description" content="CSE Undergraduate at UIU & Features Writer. Exploring bioinformatics, machine learning, data inquiry, and human stories through technology.">
+  <meta name="twitter:title" content="Binoy Sarker | AI, Machine Learning &amp; Data Science">
+  <meta name="twitter:description" content="CSE undergraduate at UIU researching Artificial Intelligence, Machine Learning and Data Science, and a features writer.">
 
   <!-- Favicon -->
   <link rel="icon" type="image/jpeg" href="assets/favicon_2.jpeg">
@@ -30,6 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="animations.css">
 </head>
 <body>
   <!-- Skip to Content for Accessibility -->
@@ -37,6 +39,9 @@
 
   <!-- Absolute Top Anchor for Smooth Scrolling -->
   <div id="top" tabindex="-1"></div>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
   <!-- Main Outer Shell -->
   <div class="site-wrapper">
@@ -52,7 +57,8 @@
               <li><a href="#hero" class="nav-link active">Home</a></li>
               <li><a href="#articles" class="nav-link">Articles</a></li>
               <li><a href="#projects" class="nav-link">Projects</a></li>
-              <li><a href="#research-ideas" class="nav-link">Research Ideas</a></li>
+              <li><a href="#research" class="nav-link">Research</a></li>
+              <li><a href="#research-ideas" class="nav-link">Share an Idea</a></li>
               <li><a href="#about" class="nav-link">WHO AM I</a></li>
               <li><a href="#skills" class="nav-link">Skills</a></li>
               <li><a href="#resume" class="nav-link">Resume</a></li>
@@ -73,7 +79,8 @@
             <li><a href="#hero" class="mobile-nav-link">Home</a></li>
             <li><a href="#articles" class="mobile-nav-link">Articles</a></li>
             <li><a href="#projects" class="mobile-nav-link">Projects</a></li>
-            <li><a href="#research-ideas" class="mobile-nav-link">Research Ideas</a></li>
+            <li><a href="#research" class="mobile-nav-link">Research</a></li>
+            <li><a href="#research-ideas" class="mobile-nav-link">Share an Idea</a></li>
             <li><a href="#about" class="mobile-nav-link">WHO AM I</a></li>
             <li><a href="#skills" class="mobile-nav-link">Skills &amp; Interests</a></li>
             <li><a href="#resume" class="mobile-nav-link">Resume</a></li>
@@ -87,24 +94,26 @@
 
         <!-- Two-Column Hero & Editorial Section -->
         <section class="editorial-hero" id="hero">
+          <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
           
           <!-- LEFT COLUMN: Profile, Heading & Narrative Intro -->
-          <div class="hero-left reveal-on-scroll">
+          <div class="hero-left">
             <div class="name-block">
               <h1 class="hero-name">BINOY SARKER</h1>
-              <p class="hero-identity">CSE Undergraduate <span class="divider-sep">|</span> Features Writer</p>
+              <p class="hero-identity">CSE Undergraduate <span class="divider-sep">|</span> AI, ML &amp; Data Science <span class="divider-sep">|</span> Features Writer</p>
             </div>
 
             <!-- Profile Portrait Container -->
             <div class="portrait-wrapper">
               <div class="portrait-frame">
                 <img 
-                  src="assets/profile.png" 
+                  src="assets/profile.webp" 
                   alt="Portrait photograph of Binoy Sarker" 
                   class="portrait-img"
                   loading="eager"
-                  width="540"
-                  height="640"
+                  fetchpriority="high"
+                  width="1086"
+                  height="1448"
                 >
               </div>
               <div class="portrait-caption">
@@ -116,7 +125,7 @@
             <!-- Editorial Introduction -->
             <div class="hero-summary">
               <p class="lead-text">
-                I am a Computer Science and Engineering undergraduate interested in understanding data, exploring technology, and telling meaningful stories through information.
+                I am a Computer Science and Engineering undergraduate researching Artificial Intelligence, Machine Learning, and Data Science, and telling meaningful stories through information.
               </p>
             </div>
 
@@ -153,7 +162,7 @@
           </div>
 
           <!-- RIGHT COLUMN: Featured Articles Section -->
-          <div class="hero-right reveal-on-scroll" id="articles">
+          <div class="hero-right" id="articles">
             <div class="articles-header">
               <h2 class="section-heading">Featured Articles</h2>
               <span class="editorial-meta-tag">Writings & Explorations</span>
@@ -302,11 +311,13 @@
           </div>
         </section>
 
-        <!-- Divider -->
-        <hr class="section-divider">
+        <!-- Scroll-driven topic strip (decorative) -->
+        <div class="topic-strip" aria-hidden="true">
+          <div class="topic-strip-track" id="topic-strip"><span>Artificial Intelligence</span><span>Machine Learning</span><span>Data Science</span><span>Bioinformatics</span><span>Predictive Modeling</span><span>Data Storytelling</span><span>Artificial Intelligence</span><span>Machine Learning</span><span>Data Science</span><span>Bioinformatics</span><span>Predictive Modeling</span><span>Data Storytelling</span><span>Artificial Intelligence</span><span>Machine Learning</span><span>Data Science</span><span>Bioinformatics</span><span>Predictive Modeling</span><span>Data Storytelling</span></div>
+        </div>
 
         <!-- The Archives Section -->
-        <section class="section archives-section reveal-on-scroll" id="archives">
+        <section class="section archives-section" id="archives">
           <div class="section-intro">
             <span class="section-label">Categorized Records</span>
             <h2 class="section-heading">The Archives</h2>
@@ -382,7 +393,7 @@
                 <span class="archive-id">ARC-05</span>
                 <div class="archive-text">
                   <h3 class="archive-title">Research Ideas & Collaboration</h3>
-                  <p class="archive-desc">Collaborative inquiry in Bioinformatics, Machine Learning, and data analysis.</p>
+                  <p class="archive-desc">Collaborative inquiry in AI, Machine Learning, Data Science, and Bioinformatics.</p>
                 </div>
               </div>
               <div class="archive-meta">
@@ -397,7 +408,7 @@
         <hr class="section-divider">
 
         <!-- Selected Projects Section -->
-        <section class="section projects-section reveal-on-scroll" id="projects">
+        <section class="section projects-section" id="projects">
           <div class="section-intro">
             <span class="section-label">Applied Work & Code</span>
             <h2 class="section-heading">Selected Projects</h2>
@@ -601,8 +612,89 @@
         <!-- Divider -->
         <hr class="section-divider">
 
-        <!-- NEW SECTION: Share Your Research Idea -->
-        <section class="section research-section reveal-on-scroll" id="research-ideas">
+        <!-- Research: AI, ML & Data Science (scroll-driven 3D) -->
+        <section class="section rs-section" id="research">
+          <div class="section-intro">
+            <span class="section-label">Research Topics</span>
+            <h2 class="section-heading">AI, Machine Learning &amp; Data Science</h2>
+            <p class="section-subtext">
+              Three connected fields I am studying and researching: how machines reason, how they learn from examples, and how raw data becomes evidence.
+            </p>
+          </div>
+
+          <div class="rs-grid">
+            <div class="rs-stage">
+              <canvas class="rs-canvas" id="research-canvas" aria-hidden="true"></canvas>
+              <div class="rs-steps" aria-hidden="true">
+                <span class="rs-step is-active">AI</span>
+                <span class="rs-step">ML</span>
+                <span class="rs-step">Data Science</span>
+              </div>
+            </div>
+
+            <div class="rs-panels">
+              <article class="rs-panel" data-shape="0">
+                <div class="rs-card">
+                  <span class="rs-index">01 / 03</span>
+                  <h3 class="rs-title">Artificial Intelligence</h3>
+                  <p class="rs-lead">Building systems that perceive, reason, and assist people, and understanding why they reach the answers they do.</p>
+                  <ul class="rs-list">
+                    <li>Neural networks and deep learning foundations</li>
+                    <li>Natural language processing and language models</li>
+                    <li>Explainable and responsible AI</li>
+                  </ul>
+                  <div class="tech-stack-row">
+                    <span class="tech-tag">Neural Networks</span>
+                    <span class="tech-tag">NLP</span>
+                    <span class="tech-tag">Explainable AI</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rs-panel" data-shape="1">
+                <div class="rs-card">
+                  <span class="rs-index">02 / 03</span>
+                  <h3 class="rs-title">Machine Learning</h3>
+                  <p class="rs-lead">Teaching models to find patterns in examples, then testing honestly whether those patterns hold on data they have never seen.</p>
+                  <ul class="rs-list">
+                    <li>Supervised and unsupervised learning</li>
+                    <li>Feature engineering and preprocessing pipelines</li>
+                    <li>Model evaluation, with applications in bioinformatics</li>
+                  </ul>
+                  <div class="tech-stack-row">
+                    <span class="tech-tag">Classification</span>
+                    <span class="tech-tag">Clustering</span>
+                    <span class="tech-tag">Model Evaluation</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="rs-panel" data-shape="2">
+                <div class="rs-card">
+                  <span class="rs-index">03 / 03</span>
+                  <h3 class="rs-title">Data Science</h3>
+                  <p class="rs-lead">Turning messy real-world datasets into clear questions, sound statistics, and stories that people can act on.</p>
+                  <ul class="rs-list">
+                    <li>Exploratory data analysis and visualization</li>
+                    <li>Statistical reasoning and hypothesis testing</li>
+                    <li>Data storytelling for non-technical readers</li>
+                  </ul>
+                  <div class="tech-stack-row">
+                    <span class="tech-tag">EDA</span>
+                    <span class="tech-tag">Statistics</span>
+                    <span class="tech-tag">Visualization</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Divider -->
+        <hr class="section-divider">
+
+        <!-- Share Your Research Idea -->
+        <section class="section research-section" id="research-ideas">
           <div class="section-intro">
             <span class="section-label">Collaborative Inquiry</span>
             <h2 class="section-heading">Share Your Research Idea</h2>
@@ -617,12 +709,16 @@
               <div class="research-card">
                 <h3 class="research-card-title">Open Inquiry & Collaboration</h3>
                 <p class="research-card-desc">
-                  As a CSE undergraduate exploring <strong>Bioinformatics</strong> and <strong>Machine Learning</strong>, I believe the most promising investigations arise when students, peers, and curious thinkers share exploratory questions across disciplines.
+                  As a CSE undergraduate exploring <strong>AI</strong>, <strong>Machine Learning</strong>, <strong>Data Science</strong>, and <strong>Bioinformatics</strong>, I believe the most promising investigations arise when students, peers, and curious thinkers share exploratory questions across disciplines.
                 </p>
 
                 <div class="research-topics-box">
                   <h4 class="research-topics-title">Active Areas of Curiosity:</h4>
                   <ul class="research-topics-list">
+                    <li>
+                      <span class="topic-bullet">◈</span>
+                      <div><strong>Artificial Intelligence:</strong> Neural networks, language models, and explainable systems.</div>
+                    </li>
                     <li>
                       <span class="topic-bullet">◈</span>
                       <div><strong>Bioinformatics:</strong> Genomic data patterns, sequence analysis, and biological data processing.</div>
@@ -656,35 +752,33 @@
 
             <!-- Right: Idea Submission Form -->
             <div class="research-form-panel">
-              <form class="editorial-form" id="research-idea-form" action="https://formspree.io/f/YOUR_RESEARCH_FORMSPREE_ID" method="POST" novalidate>
-                <!-- Formspree Spam Honeypot Protection -->
-                <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none !important;" aria-hidden="true">
-                <input type="hidden" name="_subject" value="New Research Idea Submission - Binoy Sarker Portfolio">
+              <form class="editorial-form" id="research-idea-form" action="/api/contact" method="POST" novalidate>
+                <div class="hp-field" aria-hidden="true"><label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
                 <div class="form-notice">
                   <span class="notice-icon">ℹ</span>
                   <span class="notice-text">
-                    <strong>Direct Routing:</strong> Submissions are dispatched directly to <a href="mailto:binoysarker2003@gmail.com" class="email-clickable">binoysarker2003@gmail.com</a> via Formspree.
+                    <strong>Direct to my inbox:</strong> Your idea is emailed straight to <a href="mailto:binoysarker2003@gmail.com" class="email-clickable">binoysarker2003@gmail.com</a>.
                   </span>
                 </div>
 
                 <div class="form-row-2">
                   <div class="form-group">
                     <label for="idea-name" class="form-label">Your Name <span class="req" aria-hidden="true">*</span></label>
-                    <input type="text" id="idea-name" name="name" class="form-input" placeholder="e.g. Binoy Sarker" required>
+                    <input type="text" id="idea-name" maxlength="100" autocomplete="name" name="name" class="form-input" placeholder="e.g. Binoy Sarker" required>
                     <span class="form-error" id="idea-name-error" hidden>Please provide your name.</span>
                   </div>
 
                   <div class="form-group">
                     <label for="idea-email" class="form-label">Email Address <span class="req" aria-hidden="true">*</span></label>
-                    <input type="email" id="idea-email" name="email" class="form-input" placeholder="name@example.com" required>
+                    <input type="email" id="idea-email" maxlength="200" autocomplete="email" name="email" class="form-input" placeholder="name@example.com" required>
                     <span class="form-error" id="idea-email-error" hidden>Please provide a valid email address.</span>
                   </div>
                 </div>
 
                 <div class="form-group">
                   <label for="idea-title" class="form-label">Research Idea Title <span class="req" aria-hidden="true">*</span></label>
-                  <input type="text" id="idea-title" name="title" class="form-input" placeholder="e.g. Exploratory sequence pattern classification using ML" required>
+                  <input type="text" id="idea-title" maxlength="200" autocomplete="off" name="title" class="form-input" placeholder="e.g. Exploratory sequence pattern classification using ML" required>
                   <span class="form-error" id="idea-title-error" hidden>Please enter a descriptive title for your research idea.</span>
                 </div>
 
@@ -718,13 +812,13 @@
 
                 <div class="form-group">
                   <label for="idea-description" class="form-label">Research Idea Description <span class="req" aria-hidden="true">*</span></label>
-                  <textarea id="idea-description" name="description" rows="5" class="form-textarea" placeholder="Describe the problem, the question you're investigating, or what kind of collaboration you are seeking..." required></textarea>
+                  <textarea id="idea-description" maxlength="5000" autocomplete="off" name="description" rows="5" class="form-textarea" placeholder="Describe the problem, the question you're investigating, or what kind of collaboration you are seeking..." required></textarea>
                   <span class="form-error" id="idea-description-error" hidden>Please describe your research idea.</span>
                 </div>
 
                 <div class="form-group">
                   <label for="idea-link" class="form-label">Optional GitHub / Research Link <span class="opt">(Optional)</span></label>
-                  <input type="url" id="idea-link" name="link" class="form-input" placeholder="https://github.com/... or paper link">
+                  <input type="url" id="idea-link" maxlength="500" autocomplete="url" name="link" class="form-input" placeholder="https://github.com/... or paper link">
                   <span class="form-error" id="idea-link-error" hidden>Please enter a valid URL (starting with http:// or https://).</span>
                 </div>
 
@@ -743,7 +837,7 @@
         <hr class="section-divider">
 
         <!-- About Section (Editorial Two-Column Layout with Integrated Resume Download) -->
-        <section class="section about-section reveal-on-scroll" id="about" itemscope itemtype="https://schema.org/AboutPage">
+        <section class="section about-section" id="about" itemscope itemtype="https://schema.org/AboutPage">
           <div class="about-header">
             <span class="editorial-label">( 01 )</span>
             <h2 class="about-title">WHO AM I</h2>
@@ -754,7 +848,7 @@
             <div class="about-bio-col">
               <div class="about-bio-text">
                 <p>
-                  I'm a Computer Science and Engineering undergraduate at United International University, exploring the intersection of data, technology, and research. Recently, I've been exploring research in Bioinformatics and Machine Learning, learning how computational methods and data-driven approaches can help investigate meaningful problems.
+                  I'm a Computer Science and Engineering undergraduate at United International University, exploring the intersection of data, technology, and research. Recently, I've been exploring research in Artificial Intelligence, Machine Learning, and Data Science, with a particular interest in Bioinformatics, learning how computational methods and data-driven approaches can help investigate meaningful problems.
                 </p>
                 <p>
                   My approach is grounded in continuous learning—building strong conceptual intuition in algorithms and software design while examining real-world datasets. Rather than treating technical skills as isolated tools, I enjoy combining computational methods with storytelling to make technical insights accessible and impactful.
@@ -904,7 +998,7 @@
         <hr class="section-divider">
 
         <!-- Skills and Interests Section -->
-        <section class="section skills-section reveal-on-scroll" id="skills">
+        <section class="section skills-section" id="skills">
           <div class="section-intro">
             <span class="section-label">Competencies & Focus Areas</span>
             <h2 class="section-heading">Skills <span class="clean-amp">&amp;</span> Interests</h2>
@@ -985,7 +1079,7 @@
         <hr class="section-divider">
 
         <!-- Contact Section (Redesigned per Reference) -->
-        <section class="section contact-section reveal-on-scroll" id="contact">
+        <section class="section contact-section" id="contact">
           <div class="contact-hero-header">
             <div class="contact-pill-badge">Get in Touch</div>
             <h2 class="contact-hero-title">Let’s Build Something <span class="text-green-accent">Amazing</span></h2>
@@ -1087,57 +1181,51 @@
             </p>
           </div>
 
-          <!-- Seamless Collapsible Direct Web Message Form -->
-          <div class="contact-form-toggle-wrapper">
-            <button type="button" class="btn-toggle-contact-form" id="toggle-contact-form-btn" aria-expanded="false" aria-controls="contact-form-expandable">
-              <span class="toggle-icon" aria-hidden="true">✉</span>
-              <span id="toggle-btn-label">Or send a message via web form</span>
-              <span class="toggle-chevron" aria-hidden="true">↓</span>
-            </button>
-
-            <div class="contact-form-expandable" id="contact-form-expandable" hidden>
+          <!-- Direct Message Form -->
+          <div class="contact-form-expandable" id="message-form">
               <div class="contact-form-panel">
-                <form class="editorial-form" id="contact-form" action="https://formspree.io/f/YOUR_CONTACT_FORMSPREE_ID" method="POST" novalidate>
+                <form class="editorial-form" id="contact-form" action="/api/contact" method="POST" novalidate>
+                  <div class="hp-field" aria-hidden="true"><label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
                   <div class="form-notice">
                     <span class="notice-icon">ℹ</span>
                     <span class="notice-text">
-                      <strong>Direct Routing:</strong> Inquiries are sent directly to <a href="mailto:binoysarker2003@gmail.com" class="email-clickable">binoysarker2003@gmail.com</a> via Formspree.
+                      <strong>Send me a message:</strong> It is emailed straight to <a href="mailto:binoysarker2003@gmail.com" class="email-clickable">binoysarker2003@gmail.com</a>.
                     </span>
                   </div>
 
                   <div class="form-group">
                     <label for="form-name" class="form-label">Full Name</label>
-                    <input type="text" id="form-name" name="name" class="form-input" placeholder="Your name" required>
+                    <input type="text" id="form-name" maxlength="100" autocomplete="name" name="name" class="form-input" placeholder="Your name" required>
                     <span class="form-error" id="name-error" hidden>Please provide your name.</span>
                   </div>
 
                   <div class="form-group">
                     <label for="form-email" class="form-label">Your Email</label>
-                    <input type="email" id="form-email" name="email" class="form-input" placeholder="name@example.com" required>
+                    <input type="email" id="form-email" maxlength="200" autocomplete="email" name="email" class="form-input" placeholder="name@example.com" required>
                     <span class="form-error" id="email-error" hidden>Please enter a valid email address.</span>
                   </div>
 
                   <div class="form-group">
                     <label for="form-subject" class="form-label">Subject</label>
-                    <input type="text" id="form-subject" name="subject" class="form-input" placeholder="Inquiry topic or project discussion" required>
+                    <input type="text" id="form-subject" maxlength="200" autocomplete="off" name="subject" class="form-input" placeholder="Inquiry topic or project discussion" required>
                     <span class="form-error" id="subject-error" hidden>Please specify a subject.</span>
                   </div>
 
                   <div class="form-group">
                     <label for="form-message" class="form-label">Message</label>
-                    <textarea id="form-message" name="message" rows="4" class="form-textarea" placeholder="Share your message or idea..." required></textarea>
+                    <textarea id="form-message" maxlength="5000" autocomplete="off" name="message" rows="4" class="form-textarea" placeholder="Share your message or idea..." required></textarea>
                     <span class="form-error" id="message-error" hidden>Please enter your message.</span>
                   </div>
 
                   <button type="submit" class="btn btn-primary btn-block" id="contact-submit-btn">
-                    <span class="btn-text">Submit Message</span>
+                    <span class="btn-text">Send Message</span>
                     <span class="arrow-icon" aria-hidden="true">→</span>
                   </button>
 
                   <div class="form-feedback" id="form-feedback" role="alert" hidden></div>
                 </form>
               </div>
-            </div>
           </div>
         </section>
 
@@ -1193,7 +1281,9 @@
   <!-- Toast Notification Container -->
   <div class="toast-notification" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Vanilla Script -->
-  <script src="script.js"></script>
+  <!-- Scripts -->
+  <script src="vendor/lenis.min.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="animations.js" defer></script>
 </body>
 </html>
